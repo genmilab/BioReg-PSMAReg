@@ -1,0 +1,16 @@
+# challenge data, outputs, trained weights and third-party code are not part of the repository
+/data
+/outputs
+/weights
+/third_party
+docker/build/
+*.nii
+*.nii.gz
+*.npz
+*.pth
+*.pth.tar
+*.pt
+*.zip
+__pycache__/
+*.pyc
+.DS_Store

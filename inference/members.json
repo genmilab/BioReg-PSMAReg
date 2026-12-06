@@ -1,0 +1,7 @@
+[
+ {"file": "sitreg_vp1_nh.pth.tar", "weight": 0.30},
+ {"file": "sitreg_vp3_hr.pth.tar", "weight": 0.24},
+ {"file": "sitreg_vp2_nh.pth.tar", "weight": 0.18},
+ {"file": "sitreg_fulldice_hr_dsc.pth.tar", "weight": 0.14},
+ {"file": "sitreg_s3_hr_incomp.pth.tar", "weight": 0.14}
+]

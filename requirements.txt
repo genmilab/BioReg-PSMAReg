@@ -1,0 +1,17 @@
+# Python 3.10. Versions used for the BioReg (Learn2Reg 2026 PSMAReg) experiments.
+# Install PyTorch first for your CUDA version, e.g.
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+numpy==2.2.6
+scipy==1.15.3
+nibabel==5.4.2
+SimpleITK==2.2.1
+antspyx==0.6.3
+monai==1.5.2
+TotalSegmentator==2.17.0
+einops==0.8.2
+timm==1.0.22
+ml_collections==1.1.0
+pymedio==0.2.14
+natsort==8.4.0
+scikit-image==0.25.2
+matplotlib==3.10.9
