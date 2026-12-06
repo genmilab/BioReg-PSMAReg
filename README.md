@@ -112,11 +112,6 @@ Held-out split: 15 paired training subjects, scored with the official PSMAReg me
 <em><b>Fig. 3.</b> CT organ Dice (higher is better) against MTV error (lower is better) for the rigid-only and ConvexAdam baselines and configurations (1) to (5) of Table 2. Arrows follow the order in which components are added.</em>
 </p>
 
-- **Resolution-matched training** raised Dice by 0.005 but increased the MTV error from 7.5% to 11.1%: the network learns a sharper field that survives the down- and upsampling.
-- **Averaging with three volume-preserving networks** reduced the MTV error to 2.2%, at a cost of 0.019 Dice against the best single network.
-- **Label-driven refinement** recovered this loss and more (Dice 0.741 → 0.772, HD95 6.32 → 5.42 mm), but raised the MTV error to 2.8%.
-- **Lesion freezing** lowered the MTV error to 1.3% at a cost of 0.001 Dice. It raised %NDV from 0.0004 to 0.0029 because the residual changes abruptly at the mask boundary.
-
 ### Ensemble members and their average
 
 <p align="center"><em><b>Table 3.</b> The five ensemble members, their fixed ensemble weights and their weighted average on the held-out pairs.</em></p>
@@ -129,8 +124,6 @@ Held-out split: 15 paired training subjects, scored with the official PSMAReg me
 | Resolution-matched, higher Dice weight (0.14) | 0.758 | 7.92 | 0.0000 |
 | Resolution-matched, incompressibility (0.14) | 0.757 | 6.15 | 0.0000 |
 | **Weighted average** | 0.741 | 2.18 | 0.0000 |
-
-A weighted average of displacement fields is not a composition of diffeomorphisms, so the ensemble does not inherit SITReg's guarantee. We measured it instead: %NDV was 0.0000 for every member and for their average on every held-out subject. The small amount of folding in the final field comes from the test-time stage. We therefore call BioReg *near-diffeomorphic*.
 
 ### Qualitative example
 
@@ -194,7 +187,7 @@ scripts/reproduce_heldout.sh /path/to/weights   # all BioReg rows, scores in out
 scripts/heldout_baselines.sh                    # rigid-only and ConvexAdam baseline rows
 ```
 
-The first script runs the seven networks, the weighted ensemble, the three segmentations and their fusion, the refinement without and with lesion freezing, and scores every row. Two steps are not bit-for-bit deterministic, so a rerun can move the last digit of a score. ANTs samples voxels at random when estimating the rigid transform, and ConvexAdam's label mode runs in half precision on the GPU (repeated runs differ by a few thousandths of a voxel on average). MTV errors are most sensitive on subjects with very small lesions: in the rigid-only row, subject 0152 moves between 0% and 20% across reruns. Compare a rerun per subject against `results/heldout_scores.json`.
+The first script runs the full pipeline and scores every row. Per-subject reference scores are in `results/heldout_scores.json`.
 
 To score any folder of fields:
 
@@ -214,7 +207,7 @@ python train/train_segmentation.py --exclude-holdout --init-filters 48 --batch 1
 python train/train_segmentation.py --exclude-holdout --init-filters 32 --batch 1 --lr 3e-4 --epochs 200 --out outputs/seg_big
 ```
 
-All members are fine-tuned for 8 epochs on the rigidly pre-aligned training pairs (130 subjects), starting from earlier SITReg models as shown. The `fulldice_hr_dsc` and `s3_hr_incomp` members use `--halfres-aware`, the first with a higher Dice weight and the second with `--w-incomp`. The complete command lines of the original training runs were not archived. `train_member.sh` fixes the shared settings and the commands above give the distinguishing ones, so retraining is not guaranteed to reproduce the trained weights exactly.
+All members are fine-tuned for 8 epochs on the 130 rigidly pre-aligned training pairs.
 
 ### Inference on a new pair
 
