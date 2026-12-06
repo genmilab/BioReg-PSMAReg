@@ -15,7 +15,7 @@ style="margin-bottom:-10px; display:block;" />
 [![Python](https://img.shields.io/badge/Python-3.10-3776AB?style=for-the-badge&logo=python&logoColor=white)](requirements.txt)
 [![Task](https://img.shields.io/badge/Task-Deformable_Registration-37CCB6?style=for-the-badge)](#overview)
 [![License](https://img.shields.io/badge/License-Apache_2.0-1540B3?style=for-the-badge)](LICENSE)
-[![Visitors](https://api.visitorbadge.io/api/combined?path=https%3A%2F%2Fgithub.com%2Fgovindakolli%2FBioReg-PSMAReg&label=Views&countColor=%231540b3&style=for-the-badge)](https://visitorbadge.io/status?path=https%3A%2F%2Fgithub.com%2Fgovindakolli%2FBioReg-PSMAReg)
+[![Visitors](https://api.visitorbadge.io/api/combined?path=https%3A%2F%2Fgithub.com%2Fgenmilab%2FBioReg-PSMAReg&label=Views&countColor=%231540b3&style=for-the-badge)](https://visitorbadge.io/status?path=https%3A%2F%2Fgithub.com%2Fgenmilab%2FBioReg-PSMAReg)
 
 <h3>🏁 <a href="https://learn2reg.grand-challenge.org/">Challenge</a> &nbsp;|&nbsp; 🧠 <a href="#-method">Method</a> &nbsp;|&nbsp; 🏆 <a href="#-results">Results</a> &nbsp;|&nbsp; ⚡ <a href="#-running-experiments">Run</a> &nbsp;|&nbsp; 📝 <a href="#-citation">Citation</a></h3>
 
@@ -160,7 +160,7 @@ Other locations can be set with `BIOREG_DATA`, `BIOREG_OUTPUTS` and `BIOREG_WEIG
 ## ⛏️ Installation
 
 ```bash
-git clone https://github.com/govindakolli/BioReg-PSMAReg.git && cd BioReg-PSMAReg
+git clone https://github.com/genmilab/BioReg-PSMAReg.git && cd BioReg-PSMAReg
 conda create -n bioreg python=3.10 -y && conda activate bioreg
 pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128   # choose your CUDA build
 pip install -r requirements.txt
@@ -281,7 +281,7 @@ If you find BioReg useful in your research, please cite the repository. The entr
   title        = {BioReg: Biomarker-Preserving Registration of Whole-Body PSMA PET/CT},
   author       = {Kolli, Govinda and Dukre, Adinath Madhavrao and Razzak, Imran},
   year         = {2026},
-  howpublished = {\url{https://github.com/govindakolli/BioReg-PSMAReg}}
+  howpublished = {\url{https://github.com/genmilab/BioReg-PSMAReg}}
 }
 ```
 
@@ -290,7 +290,7 @@ If you find BioReg useful in your research, please cite the repository. The entr
 The ANTs preprocessing, the ConvexAdam baseline and the scoring code come from the organisers' repository [JHU-MedImage-Reg/Learn2Reg26_PSMA](https://github.com/JHU-MedImage-Reg/Learn2Reg26_PSMA), fetched by `setup.sh`. BioReg builds on [MIR](https://github.com/junyuchen245/MIR) (SITReg, ConvexAdam), [IMPACT](https://github.com/vboussot/ImpactLoss), [MONAI](https://monai.io/), [ANTsPy](https://github.com/ANTsX/ANTsPy) and [TotalSegmentator](https://github.com/wasserth/TotalSegmentator); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). We thank their authors for sharing their code. The PSMAReg data were adapted by the organisers from the autoPET PSMA PET/CT dataset (Jeblick et al., *Scientific Data* 2026; TCIA, [doi:10.7937/r7ep-3x37](https://doi.org/10.7937/r7ep-3x37)).
 
 ## 📨 Contact
-For questions or collaboration, please open an [issue](https://github.com/govindakolli/BioReg-PSMAReg/issues) or reach out to [Govinda Kolli](https://github.com/govindakolli) or [Adinath Madhavrao Dukre](https://github.com/adinathdukre).
+For questions or collaboration, please open an [issue](https://github.com/genmilab/BioReg-PSMAReg/issues) or reach out to [Govinda Kolli](https://github.com/govindakolli) or [Adinath Madhavrao Dukre](https://github.com/adinathdukre).
 
 ## ⚖️ License
 
