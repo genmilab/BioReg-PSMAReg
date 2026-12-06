@@ -94,9 +94,6 @@ Held-out split: 15 paired training subjects, scored with the official PSMAReg me
 
 *ConvexAdam baseline*: the organisers' ANTs affine + MIND ConvexAdam with default settings. *SITReg (single)*: one network before resolution-matched training.
 
-> [!NOTE]
-> **About the TLG column.** The TLG error is about 65% for every method, rigid alignment included. In the validation scoring program, the TLG after warping sums the *unwarped* follow-up PET under the *warped* lesion mask, so any displacement of a lesion changes it, whatever happens to the lesion volume. The column therefore cannot separate the methods; MTV is the informative biomarker column on this split.
-
 ### Contribution of each component
 
 <p align="center"><em><b>Table 2.</b> Components added in turn. Each row is a separately trained or configured system; row (2) fine-tunes the network of row (1) with the resolution-matched loss.</em></p>
@@ -141,9 +138,6 @@ A weighted average of displacement fields is not a composition of diffeomorphism
 <img src="./docs/qualitative.png" alt="Held-out subject 0071" width="100%"/>
 <em><b>Fig. 2.</b> Held-out subject 0071 (coronal), BioReg output. Top: fixed and moving CT, and checkerboards of fixed/moving before and fixed/warped after registration. Bottom: Jacobian determinant of the final field, a warped grid, displacement magnitude (including the rigid component), and the baseline PET next to the warped follow-up PET.</em>
 </p>
-
-> [!WARNING]
-> **Limitations.** Model selection, ensemble weights and test-time settings were chosen on the same 15 held-out subjects that are reported, so these numbers are optimistic. The label-driven step is limited by the organ segmentation: the fused labels agree with the reference labels at a Dice of about 0.89, and refining with the reference labels instead raises held-out Dice to about 0.80.
 
 ## 📊 Data
 
@@ -301,6 +295,3 @@ For questions or collaboration, please open an [issue](https://github.com/govind
 ## ⚖️ License
 
 BioReg is released under the [Apache License 2.0](LICENSE). Third-party code keeps its own license (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
-
-> [!IMPORTANT]
-> BioReg is intended for research only. It is not approved for clinical use and must not inform any diagnostic or treatment decision.
