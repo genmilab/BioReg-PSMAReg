@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BioReg: Biomarker-Preserving Registration of Whole-Body PSMA PET/CT</title>
+<meta name="description" content="BioReg is our method for the PSMAReg task of Learn2Reg 2026: deformable registration of follow-up whole-body PSMA PET/CT to baseline that aligns the anatomy without changing the PET tumour measurements MTV and TLG." />
+<meta name="theme-color" content="#147b82" />
+<meta property="og:title" content="BioReg: Biomarker-Preserving Registration of Whole-Body PSMA PET/CT" />
+<meta property="og:description" content="BioReg is our method for the PSMAReg task of Learn2Reg 2026: deformable registration of follow-up whole-body PSMA PET/CT to baseline that aligns the anatomy without changing the PET tumour measurements MTV and TLG." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="overview.png" />
+<meta name="citation_title" content="BioReg: Biomarker-Preserving Registration of Whole-Body PSMA PET/CT" />
+<link rel="icon" href="https://raw.githubusercontent.com/genmilab/VGS-Decoding/main/docs/assets/genmilab-logo.png" />
+<link rel="stylesheet" href="project.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="project.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="nav-wrap">
+<a class="brand" href="#top">BioReg</a>
+<nav aria-label="Main navigation"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#code">Code</a><a href="#citation">Citation</a></nav>
+<a class="nav-code" href="https://github.com/genmilab/BioReg-PSMAReg">GitHub <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main">
+<section class="hero container" id="top" aria-labelledby="project-title">
+<a class="lab-identity" href="https://github.com/genmilab" aria-label="GenMI-Lab on GitHub">
+<img src="https://raw.githubusercontent.com/genmilab/VGS-Decoding/main/docs/assets/genmilab-logo.png" width="460" height="460" alt="GenMI-Lab logo" />
+<span><strong>GenMI-Lab</strong><span>MBZUAI</span></span></a>
+<p class="project-name">BioReg</p>
+<h1 id="project-title">Biomarker-Preserving Registration of Whole-Body PSMA PET/CT</h1>
+<div class="authors" aria-label="Authors"><span><a href="https://github.com/govindakolli">Govinda Kolli</a></span><span><a href="https://github.com/adinathdukre">Adinath Madhavrao Dukre</a></span><span>Imran Razzak</span></div>
+<div class="affiliations" aria-label="Author affiliations"><span>MedOS, Abu Dhabi, UAE</span><span>Mohamed bin Zayed University of Artificial Intelligence, Abu Dhabi, UAE</span></div>
+<p class="hero-description">Align the anatomy, keep the tumour measurements.<br />Five SITReg networks, one label-driven refinement.<br />CT Dice 0.771 and 1.26% MTV error on 15 held-out pairs.</p>
+<div class="resource-links"><a class="button button-primary" href="https://github.com/genmilab/BioReg-PSMAReg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14"/></svg>Code</a><a class="button button-secondary" href="https://learn2reg.grand-challenge.org/">Challenge <span aria-hidden="true">↗</span></a><a class="button button-secondary" href="#results">Results <span aria-hidden="true">↓</span></a></div>
+<div class="hero-meta"><span>Learn2Reg 2026 · PSMAReg</span></div>
+</section>
+
+<section class="section abstract-section" id="overview"><div class="container narrow"><p class="section-kicker">01 / OVERVIEW</p><h2>Overview</h2><div class="abstract-text">
+<p>PSMAReg asks for deformable registration of a follow-up whole-body PSMA PET/CT scan to the baseline scan of the same patient. The deformation has to align the anatomy <strong>without changing the PET tumour measurements</strong> that clinicians read: metabolic tumour volume (MTV) and total lesion glycolysis (TLG). BioReg combines a rigid initialisation, a weighted ensemble of five SITReg networks and a label-driven test-time refinement that is switched off inside high-uptake PET foci.</p>
+<p>The trained weights will be released after publication.</p>
+</div></div></section>
+
+<section class="figure-section container" id="overview-figure"><figure class="overview-figure"><img src="overview.png" alt="Overview of BioReg" loading="lazy" /><figcaption><strong>Figure 1.</strong> <strong>Overview of BioReg.</strong> A rigid ANTs transform initialises five SITReg networks whose displacements are averaged with fixed weights. At test time, organ labels of the fixed CT and of the warped moving CT drive a ConvexAdam residual that maximises label overlap; the residual is set to zero inside high-uptake PET foci, composed with the ensemble field and passed through a half-resolution round-trip. Blue: components aimed at accuracy; orange: components aimed at PET biomarker preservation.</figcaption></figure></section>
+
+<section class="section container narrow page-section" id="method"><p class="section-kicker">02 / METHOD</p><h2>Method</h2>
+<ul>
+<li><strong>Resolution-matched training.</strong> Validation fields are submitted at half resolution and upsampled ×2 by the scorer. We apply the same down- and upsampling to the predicted field inside the training loss, so each network optimises the field that is evaluated.</li>
+<li><strong>Lesion-localised volume preservation.</strong> A penalty on |det J − 1| inside dilated PET-lesion masks during training, and <em>lesion freezing</em> at test time: the test-time correction is removed inside high-uptake PET foci.</li>
+<li><strong>Label-driven test-time refinement.</strong> ConvexAdam optimised on predicted organ labels instead of image intensities, which avoids fitting therapy-related appearance changes as motion.</li>
+<li><strong>Held-out evaluation.</strong> Every component is measured against the organisers' baseline on the same 15 held-out pairs, including how much folding the ensemble average introduces.</li>
+</ul>
+<h3>Pipeline</h3>
+<ol>
+<li><strong>Rigid initialisation.</strong> The scanner table is removed, CT is clipped to [−300, 300] HU and downsampled by two, and ANTsPy estimates a rigid transform (Mattes mutual information). A rigid rather than an affine model is used because scaling and shearing would change lesion volumes before deformable registration begins.</li>
+<li><strong>SITReg ensemble.</strong> Five SITReg networks predict a residual displacement on the rigidly aligned CT pair. They are trained with MIND-SSC similarity, the IMPACT semantic loss on TotalSegmentator features, an organ Dice term, and a diffusion regulariser that is stiffer in bone than in soft tissue. With resolution-matched training, the predicted field \(u\) is replaced by \(\mathcal{U}(\mathcal{D}(u))\), the scorer's ×0.5 / ×2 trilinear round-trip, before warping and computing the loss. Three of the five members add lesion-localised volume preservation, with \(m\) the manual PET-lesion mask of the fixed scan dilated by two voxels:</li>
+</ol>
+<p>$$\mathcal{L}_{\mathrm{vp}} = \frac{\sum_x m(x)\,\big|\det\big(I+\nabla u(x)\big)-1\big|}{\sum_x m(x)}$$</p>
+<ol start="3">
+<li><strong>Label-driven refinement with lesion freezing.</strong> Both CTs are segmented into 117 classes by a weighted vote of two SegResNets (weights 1.5 and 1) and TotalSegmentator (weight 1). The moving labels are warped by the ensemble field, and ConvexAdam on the one-hot label maps (regularisation 0.75, grid spacing 6, search radius 5, 150 Adam iterations) gives a residual \(r\). Lesion freezing sets \(\tilde r = r \odot (1-\ell)\), where \(\ell\) marks fixed-PET voxels with uptake above 10, outside organs with physiological uptake or excretion, dilated by three voxels. The final transform is</li>
+</ol>
+<p>$$\varphi(x) = x + \tilde r(x) + u_{\mathrm{ens}}\big(x + \tilde r(x)\big),$$</p>
+<p>which is written out as \(\mathcal{U}(\mathcal{D}(\varphi))\) on the 192 × 192 × 288 grid.</p>
+</section>
+
+<section class="section container page-section results-wide" id="results"><div class="narrow"><p class="section-kicker">03 / RESULTS</p><h2>Results</h2><div class="results-summary">
+<p>Held-out split: 15 paired training subjects, scored with the official PSMAReg metrics (<code>evaluate/score.py</code>, built on the organisers' scoring code). Mean ± std over subjects; MTV and TLG are absolute percentage errors; %NDV is the percentage of non-diffeomorphic volume (challenge tolerance 0.005%). Per-subject values for every row are in <a href="https://github.com/genmilab/BioReg-PSMAReg/blob/main/results/heldout_scores.json"><code>results/heldout_scores.json</code></a>.</p>
+<p><strong>Table 1. Comparison with baselines.</strong> BioReg against the organisers' baseline and single and ensembled SITReg on the 15 held-out pairs.</p>
+<div class="table-scroll" tabindex="0"><table class="paper-table">
+<thead><tr><th>Method</th><th style="text-align: center;">CT Dice ↑</th><th style="text-align: center;">HD95 (mm) ↓</th><th style="text-align: center;">MTV % ↓</th><th style="text-align: center;">TLG % ↓</th><th style="text-align: center;">%NDV ↓</th></tr></thead>
+<tbody>
+<tr><td>Rigid only</td><td style="text-align: center;">0.544 ± 0.054</td><td style="text-align: center;">10.77 ± 1.78</td><td style="text-align: center;">2.49 ± 4.76</td><td style="text-align: center;">64.6 ± 22.3</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>ConvexAdam baseline</td><td style="text-align: center;">0.616 ± 0.032</td><td style="text-align: center;">8.33 ± 1.62</td><td style="text-align: center;">4.66 ± 4.98</td><td style="text-align: center;">65.0 ± 22.0</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>SITReg (single)</td><td style="text-align: center;">0.755 ± 0.033</td><td style="text-align: center;">6.09 ± 1.70</td><td style="text-align: center;">7.47 ± 9.82</td><td style="text-align: center;">65.2 ± 22.5</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>SITReg ensemble</td><td style="text-align: center;">0.741 ± 0.033</td><td style="text-align: center;">6.32 ± 1.65</td><td style="text-align: center;">2.18 ± 2.05</td><td style="text-align: center;">64.9 ± 22.5</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td><strong>BioReg</strong></td><td style="text-align: center;"><strong>0.771 ± 0.031</strong></td><td style="text-align: center;"><strong>5.45 ± 1.71</strong></td><td style="text-align: center;"><strong>1.26 ± 1.28</strong></td><td style="text-align: center;">64.5 ± 22.6</td><td style="text-align: center;">0.0029 ± 0.0077</td></tr>
+</tbody></table></div>
+<p><em>ConvexAdam baseline</em>: the organisers' ANTs affine + MIND ConvexAdam with default settings. <em>SITReg (single)</em>: one network before resolution-matched training.</p>
+<p><strong>Table 2. Contribution of each component.</strong> Components added in turn. Each row is a separately trained or configured system; row (2) fine-tunes the network of row (1) with the resolution-matched loss.</p>
+<div class="table-scroll" tabindex="0"><table class="paper-table">
+<thead><tr><th>Configuration</th><th style="text-align: center;">CT Dice ↑</th><th style="text-align: center;">MTV % ↓</th><th style="text-align: center;">%NDV ↓</th></tr></thead>
+<tbody>
+<tr><td>(1) Rigid + SITReg</td><td style="text-align: center;">0.755</td><td style="text-align: center;">7.47</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>(2) + resolution-matched training</td><td style="text-align: center;">0.760</td><td style="text-align: center;">11.07</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>(3) 5-network ensemble incl. lesion volume loss</td><td style="text-align: center;">0.741</td><td style="text-align: center;">2.18</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>(4) + label-driven refinement, no freezing</td><td style="text-align: center;">0.772</td><td style="text-align: center;">2.82</td><td style="text-align: center;">0.0004</td></tr>
+<tr><td>(5) + lesion freezing (<strong>BioReg</strong>)</td><td style="text-align: center;"><strong>0.771</strong></td><td style="text-align: center;"><strong>1.26</strong></td><td style="text-align: center;">0.0029</td></tr>
+</tbody></table></div>
+<details>
+<summary><strong>Ensemble members and their average</strong></summary>
+<p>Table 3. The five ensemble members, their fixed ensemble weights and their weighted average on the held-out pairs.</p>
+<div class="table-scroll" tabindex="0"><table class="paper-table">
+<thead><tr><th>Member (ensemble weight)</th><th style="text-align: center;">CT Dice ↑</th><th style="text-align: center;">MTV % ↓</th><th style="text-align: center;">%NDV ↓</th></tr></thead>
+<tbody>
+<tr><td>L<sub>vp</sub>, weight 2 (0.30)</td><td style="text-align: center;">0.730</td><td style="text-align: center;">1.71</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>L<sub>vp</sub>, weight 3, resolution-matched (0.24)</td><td style="text-align: center;">0.729</td><td style="text-align: center;">1.89</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>L<sub>vp</sub>, weight 3 (0.18)</td><td style="text-align: center;">0.722</td><td style="text-align: center;">1.69</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>Resolution-matched, higher Dice weight (0.14)</td><td style="text-align: center;">0.758</td><td style="text-align: center;">7.92</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>Resolution-matched, incompressibility (0.14)</td><td style="text-align: center;">0.757</td><td style="text-align: center;">6.15</td><td style="text-align: center;">0.0000</td></tr>
+<tr><td>Weighted average</td><td style="text-align: center;">0.741</td><td style="text-align: center;">2.18</td><td style="text-align: center;">0.0000</td></tr>
+</tbody></table></div>
+</details>
+</div></div>
+<figure class="paper-figure"><img src="ablation.png" alt="CT organ Dice against MTV error" loading="lazy" style="width:min(100%,760px)" /><figcaption><strong>Figure 2.</strong> CT organ Dice (higher is better) against MTV error (lower is better) for the rigid-only and ConvexAdam baselines and configurations (1) to (5) of Table 2. Arrows follow the order in which components are added.</figcaption></figure>
+<figure class="paper-figure"><img src="qualitative.png" alt="Qualitative example, held-out subject 0071" loading="lazy" /><figcaption><strong>Figure 3.</strong> <strong>Held-out subject 0071 (coronal), BioReg output.</strong> Top: fixed and moving CT, and checkerboards of fixed/moving before and fixed/warped after registration. Bottom: Jacobian determinant of the final field, a warped grid, displacement magnitude (including the rigid component), and the baseline PET next to the warped follow-up PET.</figcaption></figure>
+</section>
+
+<section class="section container narrow page-section" id="code"><p class="section-kicker">04 / CODE</p><h2>Code and usage</h2>
+<details open><summary>Installation</summary><pre><code class="language-bash">git clone https://github.com/genmilab/BioReg-PSMAReg.git &amp;&amp; cd BioReg-PSMAReg
+conda create -n bioreg python=3.10 -y &amp;&amp; conda activate bioreg
+pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128   # choose your CUDA build
+pip install -r requirements.txt
+./setup.sh
+</code></pre>
+<p><code>setup.sh</code> fetches three repositories into <code>third_party/</code>, each pinned to the commit used for the paper: MIR (SITReg, ConvexAdam), ImpactLoss (IMPACT loss), and the organisers' Learn2Reg26_PSMA, whose baseline provides the ANTs preprocessing and whose scoring code provides the metrics.</p></details>
+<details><summary>Data</summary><p>Download the PSMAReg training data from the <a href="https://learn2reg.grand-challenge.org/">challenge page</a> and extract it to <code>data/</code>:</p>
+<pre><code class="language-text">data/
+├── PSMAReg_dataset.json
+├── imagesTr/   PSMARegPSMA_&lt;id&gt;_&lt;0000|0001&gt;_&lt;00|01&gt;.nii.gz   0000 = CT, 0001 = PET; 00 = baseline, 01 = follow-up
+└── labelsTr/   PSMARegPSMA_&lt;id&gt;_&lt;0000|0001&gt;_&lt;00|01&gt;.nii.gz   0000 = CT organs (117 classes), 0001 = PET lesions
+</code></pre>
+<p>Training uses 130 rigidly pre-aligned paired subjects. Results are reported on 15 held-out pairs (16 drawn deterministically by <code>bioreg.data.subject_split</code>; subject 0359, whose scans are offset by 117 mm with a truncated field of view, is excluded because it fails for every method).</p></details>
+<details><summary>Reproducing the held-out results</summary><p>The trained networks will be released after publication. With the weights in one folder, one CUDA GPU and TotalSegmentator 2.17.0:</p>
+<pre><code class="language-bash">scripts/reproduce_heldout.sh /path/to/weights   # all BioReg rows, scores in outputs/scores.json
+scripts/heldout_baselines.sh                    # rigid-only and ConvexAdam baseline rows
+python evaluate/score.py outputs/bioreg         # score any folder of fields; add --device cpu without a GPU
+</code></pre></details>
+<details><summary>Training from scratch</summary><pre><code class="language-bash">python train/make_split.py
+python train/prealign.py
+scripts/train_member.sh vp1_nh "--w-volpres 2.0 --resume &lt;sitreg_impact_hi.pth.tar&gt;"
+scripts/train_member.sh vp2_nh "--w-volpres 3.0 --resume &lt;sitreg_impact_hi.pth.tar&gt;"
+scripts/train_member.sh vp3_hr "--w-volpres 3.0 --halfres-aware --resume &lt;sitreg_fulldice_hr_dsc.pth.tar&gt;"
+python train/train_segmentation.py --exclude-holdout --init-filters 48 --batch 1 --lr 2e-4 --epochs 200 --out outputs/seg_xl
+python train/train_segmentation.py --exclude-holdout --init-filters 32 --batch 1 --lr 3e-4 --epochs 200 --out outputs/seg_big
+</code></pre>
+<p>All members are fine-tuned for 8 epochs on the 130 rigidly pre-aligned training pairs.</p></details>
+<details><summary>Inference on a new pair</summary><pre><code class="language-bash">BIOREG_WEIGHTS=/path/to/weights python inference/register_pair.py \
+  fixed_ct.nii.gz fixed_pet.nii.gz moving_ct.nii.gz moving_pet.nii.gz disp.nii.gz
+</code></pre>
+<p>The inputs are preprocessed PSMAReg volumes (192 × 192 × 288, 2.7344 × 2.7344 × 3.27 mm). The output is a float32 3 × 192 × 192 × 288 voxel displacement, moving → fixed, in the challenge's SpatialTransformer convention. To fit the challenge's time budget, this pipeline labels the CTs with SegResNet-xl alone, and it builds the freezing mask from the PET threshold without excluding physiological organs.</p></details>
+<details><summary>Docker</summary><pre><code class="language-bash">docker/prepare_context.sh /path/to/weights
+docker build -t bioreg docker/build
+docker run --gpus all --network=none -v $PWD/in:/app/input:ro -v $PWD/out:/app/output bioreg \
+  /app/input/fixed_ct.nii.gz /app/input/fixed_pet.nii.gz /app/input/moving_ct.nii.gz /app/input/moving_pet.nii.gz /app/output/disp.nii.gz
+</code></pre></details>
+</section>
+
+<section class="section container narrow page-section" id="citation"><p class="section-kicker">05 / CITATION</p><h2>Citation</h2>
+<p>If you find BioReg useful in your research, please cite the repository. The entry will be updated once the paper is published.</p>
+<pre><code id="bibtex" class="language-bibtex">@misc{kolli2026bioreg,
+  title        = {BioReg: Biomarker-Preserving Registration of Whole-Body PSMA PET/CT},
+  author       = {Kolli, Govinda and Dukre, Adinath Madhavrao and Razzak, Imran},
+  year         = {2026},
+  howpublished = {\url{https://github.com/genmilab/BioReg-PSMAReg}}
+}</code></pre>
+<p><button class="button button-secondary" type="button" data-copy="bibtex">Copy BibTeX</button></p>
+</section>
+
+<section class="section container narrow page-section small-section" id="acknowledgments"><h3>Acknowledgments</h3><p>The ANTs preprocessing, the ConvexAdam baseline and the scoring code come from the organisers' repository <a href="https://github.com/JHU-MedImage-Reg/Learn2Reg26_PSMA">JHU-MedImage-Reg/Learn2Reg26_PSMA</a>, fetched by <code>setup.sh</code>. BioReg builds on MIR (SITReg, ConvexAdam), IMPACT, MONAI, ANTsPy and TotalSegmentator; see <a href="https://github.com/genmilab/BioReg-PSMAReg/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>. We thank their authors for sharing their code. The PSMAReg data were adapted by the organisers from the autoPET PSMA PET/CT dataset (Jeblick et al., Scientific Data 2026; TCIA, doi:10.7937/r7ep-3x37).</p></section>
+<section class="section container narrow page-section small-section" id="contact"><h3>Contact</h3><p>For questions or collaboration, please open an <a href="https://github.com/genmilab/BioReg-PSMAReg/issues">issue</a> or reach out to <a href="https://github.com/govindakolli">Govinda Kolli</a> or <a href="https://github.com/adinathdukre">Adinath Madhavrao Dukre</a>.</p></section>
+<section class="section container narrow page-section small-section" id="license"><h3>License</h3><p>BioReg is released under the Apache License 2.0 (<a href="https://github.com/genmilab/BioReg-PSMAReg/blob/main/LICENSE">LICENSE</a>). Third-party code keeps its own license.</p>
+<div class="callout callout-important"><strong>Important</strong><p>BioReg is intended for research only. It is not validated for clinical use and must not inform any diagnostic or treatment decision.</p></div></section>
+</main>
+<footer class="site-footer"><div class="container">
+<a class="lab-footer" href="https://github.com/genmilab" aria-label="GenMI-Lab on GitHub">
+<img src="https://raw.githubusercontent.com/genmilab/VGS-Decoding/main/docs/assets/genmilab-logo.png" width="460" height="460" loading="lazy" alt="GenMI-Lab logo" /><span>GenMI-Lab</span></a>
+<p>Research code</p>
+<div><a href="https://github.com/genmilab/BioReg-PSMAReg">Source code</a><a href="https://github.com/genmilab/BioReg-PSMAReg/blob/main/LICENSE">Code license</a></div>
+</div></footer>
+<div class="sr-only" id="copy-status" role="status" aria-live="polite"></div>
+</body>
+</html>
